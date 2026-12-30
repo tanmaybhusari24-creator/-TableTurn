@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VegType {
+  VEG
+  NON_VEG
+}
+
+enum Slot {
+  BREAKFAST
+  LUNCH
+  BREAKFAST_LUNCH
+  ALL_DAY
+}
+
+model Tenant {
+  id    Int    @id @default(autoincrement())
+  code  String @unique
+  name  String
+  sites Site[]
+}
+
+model Site {
+  id       Int       @id @default(autoincrement())
+  tenantId Int
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  code     String
+  counters Counter[]
+  items    MenuItem[]
+
+  @@unique([tenantId, code])
+}
+
+model Counter {
+  id     Int        @id @default(autoincrement())
+  siteId Int
+  site   Site       @relation(fields: [siteId], references: [id])
+  name   String
+  items  MenuItem[]
+
+  @@unique([siteId, name])
+}
+
+model MenuItem {
+  id         Int      @id @default(autoincrement())
+  siteId     Int
+  site       Site     @relation(fields: [siteId], references: [id])
+  counterId  Int
+  counter    Counter  @relation(fields: [counterId], references: [id])
+  code       String
+  name       String
+  pricePaise Int?
+  vegType    VegType
+  slot       Slot
+  isActive   Boolean
+  choices    String[]
+  portions   String[]
+
+  @@unique([siteId, code])
+}
