@@ -40,7 +40,23 @@ app.get("/menu/:code", async (req, res) => {
     include: { site: true, counter: true },
   });
   if (!item) return void res.status(404).json({ error: "not found" });
-  res.json(item);
+    const sameItem = await prisma.menuItem.findMany({
+    where: {
+      name: item.name,
+      counter: { name: item.counter.name },
+      site: { tenantId: item.site.tenantId },
+    },
+    include: { site: true },
+  });
+  res.json({
+    ...item,
+    outletPrices: sameItem.map((i) => ({
+      outlet: i.site.code,
+      code: i.code,
+      pricePaise: i.pricePaise,
+      slot: i.slot,
+    })),
+  });
 });
 
 app.listen(port, "0.0.0.0", () => console.log(`Listening on ${port}`));
